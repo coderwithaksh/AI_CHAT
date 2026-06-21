@@ -1,0 +1,10 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-Mail==0.10.0
+Werkzeug==3.0.4
+python-dotenv==1.0.1
+google-generativeai==0.8.3
+python-pptx==1.0.2
+Pillow==10.4.0
+email-validator==2.2.0

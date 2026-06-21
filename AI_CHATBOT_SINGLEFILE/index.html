@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chatbot - SaaS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg-deep: #11141C;
+  --bg-panel: #181B26;
+  --bg-panel-2: #1F2330;
+  --bg-elevated: #262B3A;
+  --border-subtle: #2C3142;
+  --border-soft: #363C50;
+  --text-primary: #F1F2F6;
+  --text-secondary: #A4A9BC;
+  --text-muted: #6D7287;
+  --accent: #FF7A59;
+  --accent-soft: rgba(255, 122, 89, 0.14);
+  --accent-hover: #FF8F6E;
+  --success: #4ADE80;
+  --error: #FB7185;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; cursor: pointer; }
+a:hover { color: var(--accent-hover); }
+::selection { background: var(--accent-soft); color: var(--text-primary); }
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hidden { display: none !important; }
+
+/* ============ AUTH PAGES ============ */
+.auth-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 122, 89, 0.10), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.10), transparent 40%),
+    var(--bg-deep);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px;
+}
+
+.auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+
+.logo-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  flex-shrink: 0;
+}
+.logo-dot.small { width: 10px; height: 10px; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.auth-logo h1 { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.auth-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 28px; line-height: 1.5; }
+.auth-form { display: flex; flex-direction: column; gap: 6px; }
+.auth-form label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-top: 14px; margin-bottom: 2px; }
+
+.auth-form input, .auth-form select {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 14px;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease;
+  width: 100%;
+}
+
+.auth-form input::placeholder { color: var(--text-muted); }
+.auth-form input:focus, .auth-form select:focus { border-color: var(--accent); outline: none; }
+
+.auth-links-row { display: flex; justify-content: flex-end; margin-top: 8px; font-size: 13px; }
+
+.btn-primary {
+  margin-top: 24px;
+  background: var(--accent);
+  color: #1A0E0A;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 13px 20px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  width: 100%;
+}
+
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.auth-footer { margin-top: 22px; text-align: center; font-size: 13.5px; color: var(--text-secondary); }
+
+.flash-wrap { margin-bottom: 6px; }
+.flash { font-size: 13px; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 10px; line-height: 1.4; }
+.flash-error { background: rgba(251, 113, 133, 0.12); color: var(--error); border: 1px solid rgba(251, 113, 133, 0.25); }
+.flash-success { background: rgba(74, 222, 128, 0.12); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.25); }
+
+/* ============ APP / DASHBOARD ============ */
+.app-body { height: 100vh; overflow: hidden; }
+.app-layout { display: flex; height: 100vh; }
+
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.2s ease;
+}
+
+.sidebar.collapsed { margin-left: -280px; }
+
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 14px; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+
+.icon-btn {
+  background: transparent; border: none; color: var(--text-secondary);
+  font-size: 16px; cursor: pointer; padding: 6px 8px; border-radius: var(--radius-sm);
+}
+.icon-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+.new-chat-btn {
+  margin: 4px 18px 14px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(255, 122, 89, 0.3);
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s ease;
+}
+.new-chat-btn span { font-size: 16px; line-height: 1; }
+.new-chat-btn:hover { background: rgba(255, 122, 89, 0.22); }
+
+.search-box { padding: 0 18px 12px; }
+.search-box input {
+  width: 100%; background: var(--bg-panel-2); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px;
+  color: var(--text-primary); font-family: var(--font-body);
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.search-box input:focus { outline: none; border-color: var(--accent); }
+
+.chat-list { flex: 1; overflow-y: auto; padding: 4px 12px; display: flex; flex-direction: column; gap: 2px; }
+
+.chat-list-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 13.5px; color: var(--text-secondary);
+}
+.chat-list-item:hover { background: var(--bg-panel-2); color: var(--text-primary); }
+.chat-list-item.active { background: var(--accent-soft); color: var(--accent); }
+
+.chat-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+.chat-delete-btn {
+  background: transparent; border: none; color: var(--text-muted);
+  font-size: 12px; cursor: pointer; opacity: 0; transition: opacity 0.15s ease; flex-shrink: 0;
+}
+.chat-list-item:hover .chat-delete-btn { opacity: 1; }
+.chat-delete-btn:hover { color: var(--error); }
+
+.sidebar-bottom { border-top: 1px solid var(--border-subtle); padding: 14px 18px; }
+.user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #1A0E0A;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+
+.user-meta { overflow: hidden; }
+.user-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-email { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logout-link { font-size: 13px; color: var(--text-secondary); }
+.logout-link:hover { color: var(--error); }
+
+.main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-deep); }
+
+.main-header { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+.main-header h2 { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.feature-tabs { display: flex; gap: 6px; padding: 14px 24px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+
+.feature-tab {
+  background: transparent; border: 1px solid var(--border-subtle); color: var(--text-secondary);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500; padding: 8px 16px;
+  border-radius: 999px; cursor: pointer; transition: all 0.15s ease;
+}
+.feature-tab:hover { border-color: var(--border-soft); color: var(--text-primary); }
+.feature-tab.active { background: var(--accent); border-color: var(--accent); color: #1A0E0A; font-weight: 600; }
+
+.messages-area { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.empty-state { margin: auto; text-align: center; max-width: 360px; color: var(--text-muted); }
+.empty-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state h3 { font-family: var(--font-display); color: var(--text-secondary); font-size: 17px; margin-bottom: 6px; }
+.empty-state p { font-size: 13.5px; line-height: 1.6; }
+
+.msg-row { display: flex; gap: 12px; max-width: 760px; width: 100%; }
+.msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg-row.assistant { align-self: flex-start; }
+
+.msg-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+}
+.msg-row.user .msg-avatar { background: var(--accent); color: #1A0E0A; }
+.msg-row.assistant .msg-avatar { background: var(--bg-elevated); color: var(--text-secondary); }
+
+.msg-bubble {
+  background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  padding: 13px 16px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+}
+.msg-row.user .msg-bubble { background: var(--accent-soft); border-color: rgba(255, 122, 89, 0.25); }
+
+.msg-bubble pre {
+  background: #0D0F16; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  padding: 14px; overflow-x: auto; margin: 8px 0;
+}
+.msg-bubble code { font-family: var(--font-mono); font-size: 12.5px; }
+.msg-bubble img.generated-image { max-width: 100%; border-radius: var(--radius-sm); margin-top: 6px; display: block; }
+
+.file-card {
+  display: flex; align-items: center; gap: 12px; background: var(--bg-panel-2);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 8px;
+}
+.file-card-icon { font-size: 22px; }
+.file-card-info { flex: 1; }
+.file-card-name { font-size: 13px; font-weight: 600; }
+.file-card-sub { font-size: 11.5px; color: var(--text-muted); }
+.file-download-btn { background: var(--accent); color: #1A0E0A; font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: var(--radius-sm); white-space: nowrap; }
+
+.typing-indicator { display: flex; gap: 4px; padding: 4px 0; }
+.typing-indicator span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: typing-bounce 1.2s infinite ease-in-out; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+.input-area { border-top: 1px solid var(--border-subtle); padding: 16px 24px 20px; flex-shrink: 0; }
+.input-extra { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--text-secondary); }
+.input-extra select, .input-extra input { background: var(--bg-panel-2); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: var(--radius-sm); padding: 7px 10px; font-size: 13px; font-family: var(--font-body); }
+.input-extra input[type="number"] { width: 70px; }
+
+.chat-form {
+  display: flex; align-items: flex-end; gap: 10px; background: var(--bg-panel);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  padding: 8px 8px 8px 16px; max-width: 760px; margin: 0 auto;
+}
+.chat-form textarea {
+  flex: 1; background: transparent; border: none; color: var(--text-primary);
+  font-family: var(--font-body); font-size: 14px; resize: none; max-height: 160px; padding: 8px 0; line-height: 1.5;
+}
+.chat-form textarea:focus { outline: none; }
+.chat-form textarea::placeholder { color: var(--text-muted); }
+
+.send-btn {
+  background: var(--accent); color: #1A0E0A; border: none; width: 38px; height: 38px;
+  border-radius: 50%; font-size: 15px; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; transition: background 0.15s ease, transform 0.1s ease;
+}
+.send-btn:hover { background: var(--accent-hover); }
+.send-btn:active { transform: scale(0.95); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg-elevated); border: 1px solid var(--border-soft); color: var(--text-primary);
+  padding: 11px 20px; border-radius: var(--radius-sm); font-size: 13.5px;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { border-color: rgba(251, 113, 133, 0.4); color: var(--error); }
+
+@media (max-width: 768px) {
+  .sidebar { position: fixed; z-index: 50; height: 100vh; }
+  .sidebar.collapsed { margin-left: -280px; }
+  .sidebar:not(.collapsed) { box-shadow: 0 0 0 2000px rgba(0,0,0,0.4); }
+  .feature-tabs { overflow-x: auto; }
+  .messages-area { padding: 16px; }
+  .input-area { padding: 12px 16px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PAGE: LOGIN
+============================================================ -->
+<div id="page-login" class="auth-body">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-dot"></div>
+      <h1>AI Chatbot</h1>
+    </div>
+    <p class="auth-subtitle">Apne account mein login karein</p>
+    <div class="flash-wrap" id="loginFlash"></div>
+    <form class="auth-form" id="loginForm">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" required>
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" required>
+      <div class="auth-links-row"><a data-nav="forgot">Password bhool gaye?</a></div>
+      <button type="submit" class="btn-primary">Login</button>
+    </form>
+    <p class="auth-footer">Account nahi hai? <a data-nav="signup">Sign up karein</a></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: SIGNUP
+============================================================ -->
+<div id="page-signup" class="auth-body hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-dot"></div>
+      <h1>AI Chatbot</h1>
+    </div>
+    <p class="auth-subtitle">Naya account banayein</p>
+    <div class="flash-wrap" id="signupFlash"></div>
+    <form class="auth-form" id="signupForm">
+      <label>Pura Naam</label>
+      <input type="text" id="signupName" placeholder="Ravi Kumar" required>
+      <label>Email</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com" required>
+      <label>Password</label>
+      <input type="password" id="signupPassword" placeholder="Kam se kam 6 characters" required minlength="6">
+      <label>Confirm Password</label>
+      <input type="password" id="signupConfirm" placeholder="Password dobara likhein" required minlength="6">
+      <button type="submit" class="btn-primary">Account Banayein</button>
+    </form>
+    <p class="auth-footer">Pehle se account hai? <a data-nav="login">Login karein</a></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: VERIFY OTP (signup)
+============================================================ -->
+<div id="page-verify" class="auth-body hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-dot"></div>
+      <h1>AI Chatbot</h1>
+    </div>
+    <p class="auth-subtitle"><strong id="verifyEmailLabel"></strong> par bheja gaya 6-digit OTP daalein</p>
+    <div class="flash-wrap" id="verifyFlash"></div>
+    <form class="auth-form" id="verifyForm">
+      <label>OTP Code</label>
+      <input type="text" id="verifyOtp" maxlength="6" inputmode="numeric" placeholder="123456" required>
+      <button type="submit" class="btn-primary">Verify Karein</button>
+    </form>
+    <p class="auth-footer">OTP nahi mila? <a id="resendOtpLink">Dobara bhejein</a> <span id="resendStatus"></span></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: FORGOT PASSWORD
+============================================================ -->
+<div id="page-forgot" class="auth-body hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-dot"></div>
+      <h1>AI Chatbot</h1>
+    </div>
+    <p class="auth-subtitle">Apna registered email daalein, hum OTP bhejenge</p>
+    <div class="flash-wrap" id="forgotFlash"></div>
+    <form class="auth-form" id="forgotForm">
+      <label>Email</label>
+      <input type="email" id="forgotEmail" placeholder="you@example.com" required>
+      <button type="submit" class="btn-primary">OTP Bhejein</button>
+    </form>
+    <p class="auth-footer"><a data-nav="login">← Login par wapas jayein</a></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: RESET PASSWORD
+============================================================ -->
+<div id="page-reset" class="auth-body hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-dot"></div>
+      <h1>AI Chatbot</h1>
+    </div>
+    <p class="auth-subtitle"><strong id="resetEmailLabel"></strong> par bheja gaya OTP aur naya password daalein</p>
+    <div class="flash-wrap" id="resetFlash"></div>
+    <form class="auth-form" id="resetForm">
+      <label>OTP Code</label>
+      <input type="text" id="resetOtp" maxlength="6" inputmode="numeric" placeholder="123456" required>
+      <label>Naya Password</label>
+      <input type="password" id="resetNewPassword" placeholder="Kam se kam 6 characters" required minlength="6">
+      <label>Confirm Password</label>
+      <input type="password" id="resetConfirm" placeholder="Password dobara likhein" required minlength="6">
+      <button type="submit" class="btn-primary">Password Reset Karein</button>
+    </form>
+    <p class="auth-footer"><a data-nav="login">← Login par wapas jayein</a></p>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: DASHBOARD
+============================================================ -->
+<div id="page-dashboard" class="app-body hidden">
+  <div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand"><div class="logo-dot small"></div><span>AI Chatbot</span></div>
+        <button class="icon-btn" id="closeSidebarBtn" title="Sidebar band karein">✕</button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn"><span>+</span> Naya Chat</button>
+
+      <div class="search-box"><input type="text" id="chatSearchInput" placeholder="Chat search karein..."></div>
+
+      <div class="chat-list" id="chatList"></div>
+
+      <div class="sidebar-bottom">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div class="user-meta">
+            <div class="user-name" id="userName">-</div>
+            <div class="user-email" id="userEmail">-</div>
+          </div>
+        </div>
+        <a class="logout-link" id="logoutBtn">Logout</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="main-header">
+        <button class="icon-btn" id="openSidebarBtn" title="Sidebar kholein">☰</button>
+        <h2 id="chatTitleHeader">Naya Chat</h2>
+      </header>
+
+      <div class="feature-tabs" id="featureTabs">
+        <button class="feature-tab active" data-mode="text">💬 Text</button>
+        <button class="feature-tab" data-mode="code">💻 Code</button>
+        <button class="feature-tab" data-mode="image">🖼 Image</button>
+        <button class="feature-tab" data-mode="ppt">📊 PPT</button>
+      </div>
+
+      <div class="messages-area" id="messagesArea">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">✨</div>
+          <h3>Kuch bhi poochein</h3>
+          <p>Text, Code, Image ya PPT generate karne ke liye upar se mode chunein aur neeche likhein.</p>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-extra hidden" id="codeLangWrap">
+          <select id="codeLanguage">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="java">Java</option>
+            <option value="c++">C++</option>
+            <option value="html">HTML/CSS</option>
+            <option value="sql">SQL</option>
+          </select>
+        </div>
+        <div class="input-extra hidden" id="pptSlidesWrap">
+          <label for="pptSlides">Slides:</label>
+          <input type="number" id="pptSlides" min="3" max="15" value="6">
+        </div>
+
+        <form id="chatForm" class="chat-form">
+          <textarea id="promptInput" placeholder="Apna message yahan likhein..." rows="1" required></textarea>
+          <button type="submit" id="sendBtn" class="send-btn">➤</button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ================================================================
+// AI Chatbot - Complete Frontend Logic (SPA, single file)
+// ================================================================
+
+// ---------- Page Navigation ----------
+const pages = ["login", "signup", "verify", "forgot", "reset", "dashboard"];
+
+function showPage(name) {
+  pages.forEach(p => {
+    document.getElementById(`page-${p}`).classList.toggle("hidden", p !== name);
+  });
+}
+
+document.querySelectorAll("[data-nav]").forEach(el => {
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    showPage(el.dataset.nav);
+  });
+});
+
+function showFlash(containerId, message, type = "error") {
+  const el = document.getElementById(containerId);
+  el.innerHTML = `<div class="flash flash-${type}">${escapeHtml(message)}</div>`;
+}
+
+function clearFlash(containerId) {
+  document.getElementById(containerId).innerHTML = "";
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ---------- Toast ----------
+const toast = document.getElementById("toast");
+function showToast(message, isError = false) {
+  toast.textContent = message;
+  toast.className = "toast show" + (isError ? " error" : "");
+  setTimeout(() => { toast.className = "toast"; }, 3000);
+}
+
+// ---------- API helper ----------
+async function apiCall(url, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  let data;
+  try { data = await res.json(); } catch { data = {}; }
+  return { ok: res.ok, status: res.status, data };
+}
+
+// ---------- On load: check if already authenticated ----------
+window.addEventListener("DOMContentLoaded", async () => {
+  const { data } = await apiCall("/api/auth/me");
+  if (data.authenticated) {
+    enterDashboard(data.user);
+  } else {
+    showPage("login");
+  }
+});
+
+// ================================================================
+// SIGNUP
+// ================================================================
+document.getElementById("signupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearFlash("signupFlash");
+
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirm_password = document.getElementById("signupConfirm").value;
+
+  const { data } = await apiCall("/api/auth/signup", "POST", { name, email, password, confirm_password });
+
+  if (data.success) {
+    document.getElementById("verifyEmailLabel").textContent = data.email;
+    pendingVerifyEmail = data.email;
+    showFlash("verifyFlash", data.message, "success");
+    showPage("verify");
+  } else {
+    showFlash("signupFlash", data.message || "Kuch error ho gaya.");
+  }
+});
+
+// ================================================================
+// VERIFY OTP (signup)
+// ================================================================
+let pendingVerifyEmail = null;
+
+document.getElementById("verifyForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const otp = document.getElementById("verifyOtp").value.trim();
+
+  const { data } = await apiCall("/api/auth/verify-otp", "POST", { otp, email: pendingVerifyEmail });
+
+  if (data.success) {
+    showFlash("loginFlash", data.message, "success");
+    showPage("login");
+  } else {
+    showFlash("verifyFlash", data.message || "OTP galat hai.");
+  }
+});
+
+document.getElementById("resendOtpLink").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const statusEl = document.getElementById("resendStatus");
+  statusEl.textContent = " Bhej rahe hain...";
+  const { data } = await apiCall("/api/auth/resend-otp", "POST", { email: pendingVerifyEmail });
+  statusEl.textContent = data.success ? " ✓ Bhej diya gaya!" : " ✗ " + data.message;
+});
+
+// ================================================================
+// LOGIN
+// ================================================================
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearFlash("loginFlash");
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const { data } = await apiCall("/api/auth/login", "POST", { email, password });
+
+  if (data.success) {
+    enterDashboard(data.user);
+  } else if (data.need_verification) {
+    pendingVerifyEmail = data.email;
+    document.getElementById("verifyEmailLabel").textContent = data.email;
+    showFlash("verifyFlash", "Pehle apna email verify karein. Naya OTP bhej diya gaya hai.", "success");
+    showPage("verify");
+  } else {
+    showFlash("loginFlash", data.message || "Login fail ho gaya.");
+  }
+});
+
+// ================================================================
+// FORGOT PASSWORD
+// ================================================================
+let pendingResetEmail = null;
+
+document.getElementById("forgotForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearFlash("forgotFlash");
+
+  const email = document.getElementById("forgotEmail").value.trim();
+  const { data } = await apiCall("/api/auth/forgot-password", "POST", { email });
+
+  if (data.success) {
+    pendingResetEmail = data.email;
+    document.getElementById("resetEmailLabel").textContent = data.email;
+    showFlash("resetFlash", data.message, "success");
+    showPage("reset");
+  } else {
+    showFlash("forgotFlash", data.message || "Kuch error ho gaya.");
+  }
+});
+
+// ================================================================
+// RESET PASSWORD
+// ================================================================
+document.getElementById("resetForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearFlash("resetFlash");
+
+  const otp = document.getElementById("resetOtp").value.trim();
+  const new_password = document.getElementById("resetNewPassword").value;
+  const confirm_password = document.getElementById("resetConfirm").value;
+
+  const { data } = await apiCall("/api/auth/reset-password", "POST", {
+    email: pendingResetEmail, otp, new_password, confirm_password
+  });
+
+  if (data.success) {
+    showFlash("loginFlash", data.message, "success");
+    showPage("login");
+  } else {
+    showFlash("resetFlash", data.message || "Kuch error ho gaya.");
+  }
+});
+
+// ================================================================
+// DASHBOARD
+// ================================================================
+let currentChatId = null;
+let currentMode = "text";
+
+const sidebar = document.getElementById("sidebar");
+const openSidebarBtn = document.getElementById("openSidebarBtn");
+const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+const newChatBtn = document.getElementById("newChatBtn");
+const chatList = document.getElementById("chatList");
+const chatSearchInput = document.getElementById("chatSearchInput");
+const featureTabs = document.querySelectorAll(".feature-tab");
+const messagesArea = document.getElementById("messagesArea");
+const emptyState = document.getElementById("emptyState");
+const chatForm = document.getElementById("chatForm");
+const promptInput = document.getElementById("promptInput");
+const sendBtn = document.getElementById("sendBtn");
+const chatTitleHeader = document.getElementById("chatTitleHeader");
+const codeLangWrap = document.getElementById("codeLangWrap");
+const codeLanguage = document.getElementById("codeLanguage");
+const pptSlidesWrap = document.getElementById("pptSlidesWrap");
+const pptSlides = document.getElementById("pptSlides");
+const logoutBtn = document.getElementById("logoutBtn");
+
+async function enterDashboard(user) {
+  document.getElementById("userName").textContent = user.name;
+  document.getElementById("userEmail").textContent = user.email;
+  document.getElementById("userAvatar").textContent = user.name.charAt(0).toUpperCase();
+  showPage("dashboard");
+
+  currentChatId = null;
+  clearMessages();
+  chatTitleHeader.textContent = "Naya Chat";
+
+  const { data } = await apiCall("/api/chats");
+  renderChatList(data.chats || []);
+
+  if (window.innerWidth <= 768) sidebar.classList.add("collapsed");
+}
+
+logoutBtn.addEventListener("click", async () => {
+  await apiCall("/api/auth/logout", "POST");
+  currentChatId = null;
+  showPage("login");
+});
+
+// ---------- Sidebar toggle ----------
+openSidebarBtn.addEventListener("click", () => sidebar.classList.remove("collapsed"));
+closeSidebarBtn.addEventListener("click", () => sidebar.classList.add("collapsed"));
+
+// ---------- Feature tab switching ----------
+featureTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    featureTabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentMode = tab.dataset.mode;
+
+    codeLangWrap.classList.toggle("hidden", currentMode !== "code");
+    pptSlidesWrap.classList.toggle("hidden", currentMode !== "ppt");
+
+    const placeholders = {
+      text: "Apna message yahan likhein...",
+      code: "Kya code chahiye? (e.g. 'Binary search function banao')",
+      image: "Image describe karein (e.g. 'Sunset over mountains, oil painting style')",
+      ppt: "PPT ka topic likhein (e.g. 'Digital Marketing Basics')",
+    };
+    promptInput.placeholder = placeholders[currentMode];
+  });
+});
+
+// ---------- Auto-resize textarea ----------
+promptInput.addEventListener("input", () => {
+  promptInput.style.height = "auto";
+  promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+});
+
+promptInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
+
+// ---------- New Chat ----------
+newChatBtn.addEventListener("click", async () => {
+  const { data } = await apiCall("/api/chats/new", "POST");
+  if (data.success) {
+    currentChatId = data.chat_id;
+    chatTitleHeader.textContent = data.title;
+    clearMessages();
+    addChatToSidebar(data.chat_id, data.title, true);
+    if (window.innerWidth <= 768) sidebar.classList.add("collapsed");
+  } else {
+    showToast("Naya chat banane mein dikkat hui.", true);
+  }
+});
+
+function addChatToSidebar(chatId, title, prepend = false) {
+  const item = document.createElement("div");
+  item.className = "chat-list-item active";
+  item.dataset.chatId = chatId;
+  item.innerHTML = `<span class="chat-title-text"></span><button class="chat-delete-btn" data-chat-id="${chatId}" title="Delete">🗑</button>`;
+  item.querySelector(".chat-title-text").textContent = title;
+
+  document.querySelectorAll(".chat-list-item").forEach(el => el.classList.remove("active"));
+
+  if (prepend) chatList.prepend(item);
+  else chatList.appendChild(item);
+  attachChatItemEvents(item);
+}
+
+function attachChatItemEvents(item) {
+  item.addEventListener("click", (e) => {
+    if (e.target.classList.contains("chat-delete-btn")) return;
+    loadChat(item.dataset.chatId);
+  });
+  const delBtn = item.querySelector(".chat-delete-btn");
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    deleteChat(item.dataset.chatId, item);
+  });
+}
+
+async function loadChat(chatId) {
+  const { ok, data } = await apiCall(`/api/chats/${chatId}`);
+  if (!ok) { showToast("Chat load karne mein dikkat hui.", true); return; }
+
+  currentChatId = data.chat_id;
+  chatTitleHeader.textContent = data.title;
+  clearMessages();
+
+  document.querySelectorAll(".chat-list-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.chatId == chatId);
+  });
+
+  if (data.messages.length === 0) {
+    showEmptyState();
+  } else {
+    hideEmptyState();
+    data.messages.forEach(m => renderMessage(m.role, m.type, m.content, m.file_path));
+  }
+
+  if (window.innerWidth <= 768) sidebar.classList.add("collapsed");
+}
+
+async function deleteChat(chatId, itemEl) {
+  if (!confirm("Yeh chat delete karna chahte hain?")) return;
+  const { data } = await apiCall(`/api/chats/${chatId}`, "DELETE");
+  if (data.success) {
+    itemEl.remove();
+    if (currentChatId == chatId) {
+      currentChatId = null;
+      clearMessages();
+      showEmptyState();
+      chatTitleHeader.textContent = "Naya Chat";
+    }
+    showToast("Chat delete ho gaya.");
+  }
+}
+
+// ---------- Search ----------
+let searchDebounce = null;
+chatSearchInput.addEventListener("input", () => {
+  clearTimeout(searchDebounce);
+  const query = chatSearchInput.value.trim();
+  searchDebounce = setTimeout(() => doSearch(query), 300);
+});
+
+async function doSearch(query) {
+  if (!query) {
+    const { data } = await apiCall("/api/chats");
+    renderChatList(data.chats || []);
+    return;
+  }
+  const { data } = await apiCall(`/api/chats/search?q=${encodeURIComponent(query)}`);
+  renderChatList(data.chats || []);
+}
+
+function renderChatList(chats) {
+  chatList.innerHTML = "";
+  chats.forEach(c => {
+    const item = document.createElement("div");
+    item.className = "chat-list-item" + (c.id == currentChatId ? " active" : "");
+    item.dataset.chatId = c.id;
+    item.innerHTML = `<span class="chat-title-text"></span><button class="chat-delete-btn" data-chat-id="${c.id}" title="Delete">🗑</button>`;
+    item.querySelector(".chat-title-text").textContent = c.title;
+    chatList.appendChild(item);
+    attachChatItemEvents(item);
+  });
+}
+
+// ---------- Messages rendering ----------
+function clearMessages() {
+  messagesArea.innerHTML = "";
+  messagesArea.appendChild(emptyState);
+  showEmptyState();
+}
+function showEmptyState() { emptyState.style.display = "block"; }
+function hideEmptyState() { emptyState.style.display = "none"; }
+
+function formatTextContent(text) {
+  let html = escapeHtml(text);
+  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => `<pre><code>${code}</code></pre>`);
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  return html;
+}
+
+function renderMessage(role, type, content, filePath) {
+  hideEmptyState();
+
+  const row = document.createElement("div");
+  row.className = `msg-row ${role}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "msg-avatar";
+  avatar.textContent = role === "user" ? "U" : "AI";
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg-bubble";
+
+  if (type === "image" && filePath) {
+    bubble.innerHTML = `<div>${escapeHtml(content)}</div><img class="generated-image" src="/${filePath}" alt="Generated image">`;
+  } else if (type === "ppt" && filePath) {
+    bubble.innerHTML = `
+      <div>Presentation tayyar hai: "${escapeHtml(content)}"</div>
+      <div class="file-card">
+        <div class="file-card-icon">📊</div>
+        <div class="file-card-info">
+          <div class="file-card-name">${escapeHtml(content)}.pptx</div>
+          <div class="file-card-sub">PowerPoint Presentation</div>
+        </div>
+        <a class="file-download-btn" href="/${filePath}" download>Download</a>
+      </div>`;
+  } else {
+    bubble.innerHTML = formatTextContent(content);
+  }
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  messagesArea.appendChild(row);
+  messagesArea.scrollTop = messagesArea.scrollHeight;
+}
+
+function renderTypingIndicator() {
+  const row = document.createElement("div");
+  row.className = "msg-row assistant";
+  row.id = "typingRow";
+  row.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  messagesArea.appendChild(row);
+  messagesArea.scrollTop = messagesArea.scrollHeight;
+}
+function removeTypingIndicator() {
+  const row = document.getElementById("typingRow");
+  if (row) row.remove();
+}
+
+// ---------- Submit handler ----------
+chatForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const prompt = promptInput.value.trim();
+  if (!prompt) return;
+
+  if (!currentChatId) {
+    const { data } = await apiCall("/api/chats/new", "POST");
+    if (!data.success) { showToast("Chat banane mein dikkat hui.", true); return; }
+    currentChatId = data.chat_id;
+    addChatToSidebar(data.chat_id, data.title, true);
+  }
+
+  const displayPrompt = currentMode === "ppt" ? `PPT: ${prompt}` : prompt;
+  renderMessage("user", "text", displayPrompt, null);
+
+  promptInput.value = "";
+  promptInput.style.height = "auto";
+  sendBtn.disabled = true;
+  renderTypingIndicator();
+
+  let endpoint, payload, responseType;
+
+  if (currentMode === "text") {
+    endpoint = "/api/generate/text";
+    payload = { prompt, chat_id: currentChatId };
+    responseType = "text";
+  } else if (currentMode === "code") {
+    endpoint = "/api/generate/code";
+    payload = { prompt, language: codeLanguage.value, chat_id: currentChatId };
+    responseType = "code";
+  } else if (currentMode === "image") {
+    endpoint = "/api/generate/image";
+    payload = { prompt, chat_id: currentChatId };
+    responseType = "image";
+  } else if (currentMode === "ppt") {
+    endpoint = "/api/generate/ppt";
+    payload = { topic: prompt, num_slides: parseInt(pptSlides.value) || 6, chat_id: currentChatId };
+    responseType = "ppt";
+  }
+
+  const { data } = await apiCall(endpoint, "POST", payload);
+  removeTypingIndicator();
+
+  if (!data.success) {
+    showToast(data.message || "Kuch error ho gaya.", true);
+    sendBtn.disabled = false;
+    return;
+  }
+
+  if (responseType === "text" || responseType === "code") {
+    renderMessage("assistant", responseType, data.reply, null);
+  } else if (responseType === "image") {
+    renderMessage("assistant", "image", prompt, data.file_path);
+  } else if (responseType === "ppt") {
+    renderMessage("assistant", "ppt", prompt, data.file_path);
+  }
+
+  if (data.title) {
+    chatTitleHeader.textContent = data.title;
+    const activeItem = document.querySelector(`.chat-list-item[data-chat-id="${currentChatId}"] .chat-title-text`);
+    if (activeItem) activeItem.textContent = data.title;
+  }
+
+  sendBtn.disabled = false;
+});
+</script>
+</body>
+</html>
